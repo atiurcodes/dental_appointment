@@ -1,0 +1,107 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  RECEPTIONIST
+  DENTIST
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  dentistId    Int?     @unique @map("dentist_id")
+  dentist      Dentist? @relation(fields: [dentistId], references: [id])
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("users")
+}
+
+model Dentist {
+  id           Int           @id @default(autoincrement())
+  displayName  String        @map("display_name")
+  specialty    String        @default("General Dentistry")
+  active       Boolean       @default(true)
+  user         User?
+  workingHours WorkingHour[]
+  appointments Appointment[]
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("dentists")
+}
+
+model WorkingHour {
+  id              Int       @id @default(autoincrement())
+  dentistId       Int       @map("dentist_id")
+  dentist         Dentist   @relation(fields: [dentistId], references: [id], onDelete: Cascade)
+  weekday         Int       // 0 = Sunday .. 6 = Saturday
+  startLocal      DateTime  @map("start_local") @db.Time(0)
+  endLocal        DateTime  @map("end_local") @db.Time(0)
+  breakStartLocal DateTime? @map("break_start_local") @db.Time(0)
+  breakEndLocal   DateTime? @map("break_end_local") @db.Time(0)
+
+  @@unique([dentistId, weekday])
+  @@map("working_hours")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  fullName     String        @map("full_name")
+  phone        String
+  notes        String?
+  appointments Appointment[]
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([phone])
+  @@map("patients")
+}
+
+model Treatment {
+  id              Int           @id @default(autoincrement())
+  name            String        @unique
+  durationMinutes Int           @map("duration_minutes")
+  appointments    Appointment[]
+
+  @@map("treatments")
+}
+
+model Appointment {
+  id                      Int               @id @default(autoincrement())
+  patientId               Int               @map("patient_id")
+  patient                 Patient           @relation(fields: [patientId], references: [id])
+  dentistId               Int               @map("dentist_id")
+  dentist                 Dentist           @relation(fields: [dentistId], references: [id])
+  treatmentId             Int               @map("treatment_id")
+  treatment               Treatment         @relation(fields: [treatmentId], references: [id])
+  startsAt                DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt                  DateTime          @map("ends_at") @db.Timestamptz(3)
+  durationMinutesSnapshot Int               @map("duration_minutes_snapshot")
+  status                  AppointmentStatus @default(BOOKED)
+  cancellationReason      String?           @map("cancellation_reason")
+  createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([dentistId, startsAt])
+  @@index([patientId])
+  @@map("appointments")
+}
+

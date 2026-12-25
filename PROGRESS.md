@@ -4,8 +4,10 @@ Deadline: 25 Dec 2026 5:00 PM Dhaka (UTC+6). Private submission URL must stay ou
 
 | Phase | Requirement and actual file changes | Commands/results | Status/gap | Commit |
 |---|---|---|---|---|
-| 1. Backend Init | `api/` (NestJS v12 ESM + Vitest), `.gitignore`, `api/.env.example`, Prisma 7 + Config + Validation + Auth deps | `npm run build`, `npm run test` (1/1) | Done (ready for commit) | |
-| 2. DB & Auth | | | | |
+| 1. Init | `api/` (NestJS v12 ESM + core deps), `web/` (Next.js + Tailwind) | `next build` passed | Done | |
+| 2.1. Schema & API Core | `api/prisma/schema.prisma`, `api/prisma.config.ts`, `api/src/prisma/*`, `ValidationPipe`, CORS, `/health` | `prisma generate`, `nest build`, `test`, `test:e2e` | Done (ready for commit) | |
+| 2.2. Migrations & Seed | | | Waiting for Supabase URLs | |
+| 2.3. Auth & Guards | | | | |
 | 3. Booking Engine | | | | |
 | 4. Web UI (Variant C) | | | | |
 | 5. QA & Docs | | | | |
